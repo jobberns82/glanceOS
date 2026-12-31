@@ -45,7 +45,7 @@ def releases(max_age=3600):
             continue
         asset = next((a for a in item.get("assets", []) if a["name"] == package(match[1])), None)
         if asset:
-            found.append({"version": match[1], "notes": item.get("body", ""), "url": asset["browser_download_url"], "size": asset.get("size")})
+            found.append({"version": match[1], "notes": (item.get("body") or "").strip(), "url": asset["browser_download_url"], "size": asset.get("size")})
     found.sort(key=lambda r: number(r["version"]), reverse=True)
     _cache[:] = [time.time(), found]
     return found
@@ -73,7 +73,8 @@ def download(version):
     if target.is_file():
         return target
     release = next((r for r in releases(0) if r["version"] == version), None)
-    if not release or not release["url"].startswith(f"https://github.com/{REPO}/releases/download/"):
+    # Alleen uit de eigen repo. GitHub maakt in namen geen verschil tussen hoofdletters en kleine letters.
+    if not release or not release["url"].lower().startswith(f"https://github.com/{REPO}/releases/download/".lower()):
         raise Fout(f"Versie {version} is niet gevonden op GitHub")
     data = fetch(release["url"])
     if not data.startswith(b"!<arch>") or (release.get("size") and len(data) != release["size"]):

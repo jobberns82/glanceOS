@@ -1,5 +1,8 @@
 # Wijzigingen
 
+## 0.9.2
+- Bijwerken en terugdraaien vanuit glanceOS werkt weer. Het downloaden werd geweigerd omdat de repo op GitHub met kleine letters geschreven is.
+
 ## 0.9.1
 - Bij Apps is het vakje om elk logo groter. Het logo zelf is even groot, dus er is meer ruimte omheen.
 

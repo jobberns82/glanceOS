@@ -117,3 +117,28 @@ def test_afgebroken_download_wordt_geweigerd(root, monkeypatch):
     with pytest.raises(Fout, match="beschadigd"):
         selfupdate.download("1.2.0")
     assert not (paths.packages() / name).exists()
+
+
+def release_at(address, monkeypatch):
+    name = "glanceos_1.2.0_all.deb"
+    data = [{"tag_name": "v1.2.0", "body": "Notities\n\n", "assets": [{"name": name, "browser_download_url": address + name}]}]
+    monkeypatch.setattr(selfupdate, "fetch", lambda u: json.dumps(data).encode() if "api." in u else b"!<arch>\nx")
+    monkeypatch.setattr(paths, "version", lambda: "1.1.0")
+    selfupdate._cache[:] = [0, []]
+    selfupdate._failed[:] = [0]
+
+
+def test_hoofdletters_in_de_naam_van_de_repo_maken_niet_uit(root, monkeypatch):
+    """GitHub maakt geen verschil tussen glanceOS en glanceos, en geeft de naam terug zoals de repo is aangemaakt."""
+    for repo in (selfupdate.REPO.lower(), selfupdate.REPO.upper()):
+        release_at(f"https://github.com/{repo}/releases/download/v1.2.0/", monkeypatch)
+        assert selfupdate.state()["new"]["notes"] == "Notities"
+        assert selfupdate.download("1.2.0").is_file()
+        (paths.packages() / "glanceos_1.2.0_all.deb").unlink()
+
+
+def test_pakket_van_een_ander_adres_wordt_geweigerd(root, monkeypatch):
+    for address in ("https://github.com/iemand/anders/releases/download/v1.2.0/", "https://example.com/jobberns82/glanceos/releases/download/", "http://github.com/jobberns82/glanceos/releases/download/"):
+        release_at(address, monkeypatch)
+        with pytest.raises(Fout, match="niet gevonden"):
+            selfupdate.download("1.2.0")
