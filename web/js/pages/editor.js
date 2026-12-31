@@ -72,7 +72,7 @@ export default async function editor(page, [name]) {
 
   const label = existing ? app.title || app.name : "App toevoegen";
   let current = null;
-  const options = existing ? h("button", { type: "button", class: "sq", title: "Meer", "aria-label": "Meer", "aria-haspopup": "menu", onclick: () => current && more(options, current, true) }, icon("dots")) : null;
+  const options = existing ? h("button", { type: "button", class: "sq", title: "Meer", "aria-label": "Meer", "aria-haspopup": "menu", disabled: true, onclick: () => current && more(options, current, true) }, icon("dots")) : null;
   page.append(heading(label, { trail: [["Apps", "#/apps"], [label]] }, options),
     h("section", { class: "panel compose" }, h("h2", {}, "Compose"), notes, compose, problem),
     h("section", { class: "panel" }, h("h2", {}, "Formulier", h("span", { class: "end check soft" }, "Automatisch bijwerken", auto)),
@@ -83,6 +83,7 @@ export default async function editor(page, [name]) {
     const refresh = async () => {
       const data = await api("/api/apps");
       current = data.apps.find((a) => a.name === name) || null;
+      options.disabled = !current;                                   // pas te gebruiken als het menu iets kan
       const job = data.jobs[`app:${name}`];
       if (job) notes.replaceChildren(jobNote(job) || "");
     };

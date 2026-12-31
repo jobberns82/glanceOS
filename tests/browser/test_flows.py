@@ -871,3 +871,22 @@ def test_tekst_wordt_niet_samengeperst_op_een_telefoon(page, monkeypatch):
             text = page.locator(".line .text", has_text=words)
             assert text.bounding_box()["width"] >= 160, (width, address)
 
+
+def test_menu_van_een_app_wacht_op_de_gegevens(page):
+    from glanceos.apps import store
+    store.save("demo", "services:\n  web:\n    image: nginx\n")
+    sign_in(page)
+    held = []
+    page.route("**/api/apps", lambda route: held.append(route))     # de gegevens komen nog niet
+    page.goto(page.base + "#/app/demo")
+    button = page.locator("header [aria-label=Meer]")
+    button.wait_for()
+    assert button.is_disabled()
+    while not held:
+        page.wait_for_timeout(50)
+    for route in held:
+        route.continue_()
+    page.unroute("**/api/apps")
+    button.click()
+    page.wait_for_selector(".menu :text-is('Compose downloaden')")
+
