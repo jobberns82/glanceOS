@@ -18,7 +18,7 @@ export function finder(pages) {
     const has = (words) => words.toLowerCase().includes(text);
     const done = () => { input.value = ""; close(); input.blur(); };
     const rows = [
-      ...apps.filter((a) => has(`${a.title} ${a.name}`)).map((a) => { const link = address(a); return h("a", { href: link || `#/app/${a.name}`, target: link ? "_blank" : null, rel: "noopener", onclick: done }, logo(a, 27), h("span", { class: "cut" }, a.title)); }),
+      ...apps.filter((a) => has(`${a.title} ${a.name}`)).map((a) => { const link = address(a); return h("a", { href: link || `#/app/${a.name}`, target: link ? "_blank" : null, rel: "noopener", onclick: done }, logo(a), h("span", { class: "cut" }, a.title)); }),
       ...pages.filter(([, label]) => has(label)).map(([id, label, symbol]) => h("a", { href: `#/${id}`, onclick: done }, icon(symbol), h("span", { class: "cut" }, label))),
     ];
     at = Math.min(at, Math.max(0, rows.length - 1));

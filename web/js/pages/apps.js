@@ -1,11 +1,11 @@
 // Apps: logo's op tegels, slepen voor de volgorde, en per app een menu met alles wat kan.
 import { h, api, attempt, icon, iconButton, menu, toast, dialog, confirmDialog, every, renew, jobNote, calm, heading, sheet, facts, line, text, state } from "../core.js";
 
-export function logo(app, size = 32) {
-  const style = `width:${size / 16}rem;height:${size / 16}rem`;
-  if (app.logo) return h("img", { class: "logo", style, src: `/api/apps/${app.name}/logo?v=${app.logo}`, alt: "", draggable: "false" });
+// Hoe groot het vakje is, bepaalt de plek waar het staat (zie .logo in pages.css).
+export function logo(app) {
+  if (app.logo) return h("img", { class: "logo", src: `/api/apps/${app.name}/logo?v=${app.logo}`, alt: "", draggable: "false" });
   const words = (app.title || app.name).split(/[\s-]+/).filter(Boolean);
-  return h("span", { class: "logo", style, "aria-hidden": "true" }, (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase());
+  return h("span", { class: "logo", "aria-hidden": "true" }, (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)).toUpperCase());
 }
 export const address = (app) => app.url || (app.port ? `${location.protocol === "https:" ? "http:" : location.protocol}//${location.hostname}:${app.port}` : "");
 const STATES = { aan: "Actief", deels: "Deels actief", uit: "Gestopt" };
@@ -82,7 +82,7 @@ function tile(app) {
   return h("div", { class: `tile ${app.state}`, "data-app": app.name, oncontextmenu: contextMenu(() => app) },
     link ? h("a", { class: "open", href: link, target: "_blank", rel: "noopener", draggable: "false", title: `${app.title} openen`, "aria-label": `${app.title} openen` })
       : h("button", { type: "button", class: "open", title: app.title, "aria-label": `Meer over ${app.title}`, onclick: () => more(dots, app) }),
-    h("span", { class: "face" }, logo(app, 64), h("span", { class: `dot ${app.state}`, role: "img", "aria-label": STATES[app.state], title: STATES[app.state] }),
+    h("span", { class: "face" }, logo(app), h("span", { class: `dot ${app.state}`, role: "img", "aria-label": STATES[app.state], title: STATES[app.state] }),
       app.update ? h("button", { type: "button", class: "fresh", title: version(app), onclick: () => updateDialog(app) }, "Update") : null),
     h("b", { class: "cut" }, app.title), h("span", { class: "where cut" }, short), dots);
 }

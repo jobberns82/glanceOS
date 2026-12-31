@@ -1,5 +1,8 @@
 # Wijzigingen
 
+## 0.9.1
+- Bij Apps is het vakje om elk logo groter. Het logo zelf is even groot, dus er is meer ruimte omheen.
+
 ## 0.9.0
 Eerste versie met het nieuwe uiterlijk, van de grond af opgebouwd op de bestaande server.
 - Menu links, met daarboven App toevoegen en onderaan Instellingen en Energie. Op een telefoon staat het menu onderaan.

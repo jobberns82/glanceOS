@@ -826,3 +826,22 @@ def test_rechtsklikken_op_een_app(page):
     page.evaluate("""() => { document.querySelector("[data-app=een] [aria-label=Meer]").click();
         dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); }""")
     page.wait_for_selector(".menu", state="detached")
+
+
+def test_logo_heeft_ruimte_in_zijn_vakje(page):
+    """Een eigen logo is overal 60 px; het vakje eromheen is groter en even breed als hoog."""
+    from glanceos.apps import store
+    for name in ("met", "zonder"):
+        store.save(name, f"services:\n  {name}:\n    image: nginx\n    ports: ['8081:80']\n")
+    store.save_logo("met", bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+                                         "1f15c4890000000d49444154789c6360f8cfc0f01f0005000201ff5b3e2b5b0000000049454e44ae426082"))
+    sign_in(page)
+    page.goto(page.base + "#/apps")
+    page.wait_for_selector("[data-app=met] img.logo")
+    size = "e => { const s = getComputedStyle(e), p = parseFloat(s.paddingLeft); return [e.offsetWidth, e.offsetHeight, e.offsetWidth - 2 * p]; }"
+    for width, box in ((1440, 80), (390, 72)):
+        page.set_viewport_size({"width": width, "height": 850})
+        assert page.locator("[data-app=met] .logo").evaluate(size) == [box, box, 60]
+        assert page.locator("[data-app=zonder] .logo").evaluate(size)[:2] == [box, box]
+        dot, more = page.locator("[data-app=met] .dot").bounding_box(), page.locator("[data-app=met] .bare svg").bounding_box()
+        assert width < 760 or more["x"] >= dot["x"] + dot["width"], (dot, more)   # het bolletje en de puntjes raken elkaar niet

@@ -86,10 +86,12 @@ img.logo { padding: 2px; }
 .flt button { display: flex; align-items: center; gap: .375rem; height: 2rem; padding: 0 .625rem; border-radius: 4px; font-size: .8438rem; color: var(--soft); transition: color .15s, background .15s; }
 .flt button span { font-size: .75rem; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--soft); }
 .flt [aria-pressed="true"] { background: var(--line); color: var(--text); font-weight: 500; }
-.tiles { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.125rem, 1fr)); gap: .5rem; }
+.tiles { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr)); gap: .5rem; }
 .tile { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 1rem .5rem; border-radius: var(--r); text-align: center; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: background .15s, transform .1s ease-out; }
 .tile .face { position: relative; margin-bottom: .5rem; }
-.tile .logo { width: 4rem; height: 4rem; font-size: 1.25rem; }
+/* Het vakje is 80 px (telefoon 72), een eigen logo daarin altijd 60. */
+.tile .logo { --box: 5rem; width: var(--box); height: var(--box); font-size: 1.25rem; }
+.tile img.logo { padding: calc((var(--box) - 3.75rem) / 2); }
 .tile .dot { position: absolute; top: -.25rem; right: -.25rem; width: .625rem; height: .625rem; border-radius: 50%; background: var(--off); }
 .tile .dot.aan { background: var(--ok); }
 .tile .dot.deels { background: var(--warn); }
@@ -171,6 +173,7 @@ dialog .terminal { height: 60vh; border-radius: var(--r); }
   .charts.cores > .panel { padding: .75rem; }
   .flt { margin: 0 0 .625rem; }
   .tiles { grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr)); }
+  .tile .logo { --box: 4.5rem; }
   .frm { gap: .75rem .625rem; }
   .row2 { gap: .5rem; }
   .row2:is(.ports, .volumes, .environment, .basis) { grid-template-columns: minmax(0, 1fr); }

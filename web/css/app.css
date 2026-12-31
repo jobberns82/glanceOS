@@ -92,6 +92,7 @@ dialog .btn.danger { background: #b4232f; color: #fff; }
 .found { position: absolute; top: calc(100% + .375rem); right: 0; z-index: 8; width: max(100%, 17.5rem); max-height: 60vh; overflow: auto; padding: .375rem; border-radius: var(--round); background: var(--pop); box-shadow: var(--shadow); }
 .found a { display: flex; align-items: center; gap: .75rem; height: 2.5rem; padding: 0 .625rem; border-radius: var(--r); }
 .found a > svg { width: 1.0625rem; height: 1.0625rem; margin: 0 .3125rem; }
+.found .logo { width: 1.6875rem; height: 1.6875rem; }
 .found a.active { background: var(--line); }
 .found p { padding: .5rem .625rem; color: var(--soft); }
 
