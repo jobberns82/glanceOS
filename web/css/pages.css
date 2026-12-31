@@ -38,7 +38,7 @@
 .area { fill: url(#fade); }
 .gl { stroke: var(--line); vector-effect: non-scaling-stroke; }
 .day { position: relative; flex: 1 1 13.875rem; min-height: 13.875rem; max-height: 26.25rem; margin-left: 2.5rem; cursor: crosshair; touch-action: pan-y; outline-offset: 6px; border-radius: 2px; }
-.day svg { width: 100%; height: 100%; overflow: visible; }
+.day svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .day .ln.c1 { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--s1) 60%, transparent)); }
 .day .y { position: absolute; right: calc(100% + .5625rem); transform: translateY(-50%); font-size: .75rem; color: var(--soft); }
 .hours { position: relative; height: 1.0625rem; margin: .5625rem 0 0 2.5rem; font-size: .75rem; color: var(--soft); }

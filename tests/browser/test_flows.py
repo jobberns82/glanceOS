@@ -557,6 +557,8 @@ def test_verloop_van_de_dag(page):
     page.reload()
     page.wait_for_selector("text=Laatste 24 uur")
     assert page.locator(".hours span").count() >= 4 and not page.locator(".tip").is_visible()
+    box = lambda s: page.locator(s).bounding_box()
+    assert abs(box(".day svg")["height"] - box(".day")["height"]) < 1   # anders past de lijn niet bij de percentages ernaast
     page.hover(".day")
     page.wait_for_selector(".tip:has-text('40% geheugen')")
     page.mouse.move(5, 5)
@@ -664,7 +666,7 @@ def test_tekst_is_leesbaar_in_elk_thema(page):
 def test_overzicht_is_uitgelijnd(page):
     sign_in(page)
     page.wait_for_selector(".rings")
-    page.wait_for_timeout(500)                                      # de pagina is dan klaar met in beeld komen
+    page.wait_for_function("!document.querySelector('.page').getAnimations().length")  # pas meten als de pagina stilstaat
     boxes = [page.locator(".dash > .panel").nth(i).bounding_box() for i in range(4)]
     head = page.locator(".hd").bounding_box()
     same = lambda values: max(values) - min(values) < 1
@@ -689,10 +691,13 @@ def test_dashboard_herstelt_na_mislukte_eerste_keer(page):
     page.wait_for_function("document.querySelector('.kv dd')?.textContent.length > 1", timeout=12000)
 
 
-def test_waarschuwingen_staan_op_elke_pagina(page):
+def test_waarschuwingen_staan_op_elke_pagina(page, monkeypatch):
     """Rood is kapot of gestopt, oranje vraagt aandacht; een nieuwe versie is weg te klikken."""
+    from glanceos.web import routes_system
+    # Op de server nagebootst en niet in de browser: na Instellingen draait er een service worker en dan slaat Safari dat over.
+    monkeypatch.setattr(routes_system, "attention", lambda: [{"tekst": "Bijna vol", "link": "#/schijven"}, {"tekst": "Gestopt", "link": "#/apps", "fout": True}])
+    monkeypatch.setattr(routes_system.selfupdate, "state", lambda *_: {"current": "0.0.1", "new": {"version": "9.9.9", "notes": ""}, "older": [], "previous": "", "problem": ""})
     sign_in(page)
-    page.route("**/api/warnings", lambda r: r.fulfill(json={"warnings": [{"tekst": "Bijna vol", "link": "#/schijven"}, {"tekst": "Gestopt", "link": "#/apps", "fout": True}], "update": "9.9.9"}))
     page.reload()
     page.wait_for_selector(".facts >> text=2 meldingen")
     for name in ("apps", "schijven/sdb", "instellingen", "dashboard"):
@@ -731,6 +736,7 @@ def test_tegel_blijft_onder_de_muis(page):
     sign_in(page)
     page.goto(page.url.split("#")[0] + "#/apps")
     page.wait_for_selector(".tile >> nth=3")
+    page.wait_for_function("!document.querySelector('.page').getAnimations().length")  # pas meten als de pagina stilstaat
     box = page.locator(".tile >> nth=0").bounding_box()
     page.mouse.move(box["x"] + 40, box["y"] + 20)
     page.mouse.down()
