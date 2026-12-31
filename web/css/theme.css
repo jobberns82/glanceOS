@@ -1,0 +1,43 @@
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("../vendor/fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("../vendor/fonts/hanken-grotesk-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF, U+2020, U+20A0-20AB; }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("../vendor/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+/* Alle kleuren en maten. Licht of donker staat in data-theme (zie theme.js), het kleurenthema in data-kleur.
+   text, soft   gewone en rustige tekst            accent  hoofdknop
+   line         dunne lijnen en rustige vlakjes    mark    gekozen, aan, de boog in het logo
+   strong       gekozen tabblad                    tone    letters in de accentkleur
+   s1, s2       lijnen in grafieken                low     begin van het verloop in balken en ringen */
+:root {
+  --sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --r: 5px; --round: 8px; --gap: .75rem; --rand: .875rem; --control: 2.75rem;
+  --onaccent: #fff; --ok: #1f7a50; --warn: #8f5200; --bad: #b4232f;
+  --panel: rgba(255, 255, 255, .74); --side: rgba(255, 255, 255, .5); --onstrong: #fff; --shadow: 0 20px 50px -15px rgba(0, 0, 0, .35);
+  color-scheme: light;
+}
+[data-theme="donker"][data-kleur] {
+  --ok: #62cf95; --warn: #f5b450; --bad: #ff8a80;
+  --panel: rgba(255, 255, 255, .055); --side: rgba(12, 12, 13, .5); --strong: #fff; --shadow: 0 20px 50px -15px rgba(0, 0, 0, .7);
+  color-scheme: dark;
+}
+
+[data-kleur="blauw"] { --text: #141d30; --soft: #56617a; --line: rgba(25, 50, 110, .12); --accent: #1b3f9c; --mark: #1b3f9c; --tone: #2455bb; --s1: #2450c0; --s2: #00929e; --low: #a9c2f2; --pop: #f8faff; --strong: #141d30; --off: #6f788a; --bg: #f0f4fb; --bg2: #f1f3f7; --light: #cddaf6; }
+[data-kleur="oranje"] { --text: #241a16; --soft: #6b5f59; --line: rgba(70, 40, 25, .12); --accent: #cf3705; --mark: #e2470f; --tone: #a8490a; --s1: #dd4510; --s2: #0b7fb0; --low: #f3c9a8; --pop: #fffaf7; --strong: #241a16; --off: #7b706b; --bg: #f9f3ef; --bg2: #f4f1ef; --light: #f9d9c6; }
+[data-kleur="petrol"] { --text: #10262a; --soft: #4d6266; --line: rgba(10, 75, 85, .13); --accent: #0b5f6b; --mark: #0b5f6b; --tone: #0f6c78; --s1: #007f91; --s2: #b0620f; --low: #9ad6dc; --pop: #f6fcfc; --strong: #10262a; --off: #6b7b7e; --bg: #edf6f7; --bg2: #f0f4f4; --light: #c6e6e9; }
+[data-kleur="paars"] { --text: #21163a; --soft: #625879; --line: rgba(75, 35, 150, .12); --accent: #6a2be0; --mark: #6a2be0; --tone: #6a2be0; --s1: #6a2be0; --s2: #0b7fb0; --low: #ccb3fb; --pop: #fcfaff; --strong: #21163a; --off: #777087; --bg: #f6f2fd; --bg2: #f4f2f7; --light: #e0d1fb; }
+[data-kleur="magenta"] { --text: #321326; --soft: #745566; --line: rgba(140, 25, 90, .12); --accent: #b91674; --mark: #bf1878; --tone: #b51a75; --s1: #cf1f84; --s2: #4a5fd0; --low: #f8b3d6; --pop: #fffafd; --strong: #321326; --off: #836f7a; --bg: #fcf2f7; --bg2: #f7f2f4; --light: #fad3e6; }
+
+[data-theme="donker"][data-kleur="blauw"] { --text: #eff3fb; --soft: #a3aec5; --line: rgba(190, 210, 255, .1); --accent: #2149b4; --mark: #3f70e6; --tone: #8db2ff; --s1: #3f70e6; --s2: #1fb0bd; --low: #9cbcff; --pop: #1a2233; --onstrong: #10151f; --bg: #0f1524; --bg2: #0e1015; --light: #1b3a86; --light2: rgba(18, 36, 82, .75); }
+[data-theme="donker"][data-kleur="oranje"] { --text: #f6f1ee; --soft: #c4b9b3; --line: rgba(255, 255, 255, .09); --accent: #d43806; --mark: #ff5a1c; --tone: #ffb350; --s1: #f0571c; --s2: #1f9fd0; --low: #ffb350; --pop: #272120; --onstrong: #1a1514; --bg: #1c1412; --bg2: #111113; --light: #7a3516; --light2: rgba(74, 34, 18, .75); }
+[data-theme="donker"][data-kleur="petrol"] { --text: #ecf5f6; --soft: #b0c4c7; --line: rgba(180, 230, 235, .1); --accent: #0e6b79; --mark: #1fa3b3; --tone: #7fdbe3; --s1: #1fa3b3; --s2: #d98c2c; --low: #9be9ee; --pop: #16282c; --onstrong: #0d1719; --bg: #0c191c; --bg2: #0d1112; --light: #0d5560; --light2: rgba(9, 52, 60, .75); }
+[data-theme="donker"][data-kleur="paars"] { --text: #f4f0fc; --soft: #bcb3cf; --line: rgba(215, 195, 255, .1); --accent: #7435e8; --mark: #8f52ff; --tone: #c4a3ff; --s1: #8f52ff; --s2: #25a5cc; --low: #d3b9ff; --pop: #251c38; --onstrong: #150f20; --bg: #171025; --bg2: #100e14; --light: #4f22a8; --light2: rgba(48, 22, 102, .75); }
+[data-theme="donker"][data-kleur="magenta"] { --text: #fcf0f6; --soft: #d0b8c5; --line: rgba(255, 195, 225, .1); --accent: #c81e82; --mark: #f0429f; --tone: #ff9dcf; --s1: #f0429f; --s2: #7686f0; --low: #ffbfe0; --pop: #321a29; --onstrong: #1e0f18; --bg: #210f1a; --bg2: #130e11; --light: #84195a; --light2: rgba(80, 18, 56, .75); }
+
+/* Meer contrast of minder transparantie gevraagd op het apparaat: effen vlakken en duidelijkere lijnen. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:root { --panel: var(--pop); --side: var(--pop); --light: var(--bg); --light2: var(--bg); }
+}
+@media (prefers-contrast: more) {
+  :root:root { --soft: var(--text); --line: color-mix(in srgb, var(--text) 45%, transparent); }
+}

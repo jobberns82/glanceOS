@@ -1,0 +1,293 @@
+"""Routes voor login, dashboard, gebruikers, shares, updates en de rest."""
+import json
+import socket
+import time
+from .server import COOKIE, Raw, route
+from ..apps import actions, appdata, backup, images, store as apps
+from ..core import jobs, log, paths, store
+from ..core.errors import Fout
+from ..system import auth, files, look, metrics, monitor, packages, power, processes, push, selfupdate, settings, shares, users, warnings
+
+
+@route("GET", "/api/session", public=True)
+def session(request):
+    data = {"user": request.user, "version": paths.version(), "host": socket.gethostname(), "theme": look.current()}
+    if request.user:
+        data.update(setup=not appdata.chosen(), wake=power.can_wake())
+    return data
+
+
+@route("POST", "/api/login", public=True)
+def login(request):
+    token = auth.login(request.text("user").strip(), request.text("password"), request.address)
+    request.cookie = f"{COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={auth.LIFETIME}"
+
+
+@route("POST", "/api/logout")
+def logout(request):
+    auth.logout(request.handler.token())
+    request.cookie = f"{COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0"
+
+
+@route("POST", "/api/look")
+def set_look(request):
+    look.choose(request.text("theme"))
+
+
+def _changed(path):
+    """Wanneer een bestand voor het laatst veranderde, of None."""
+    try:
+        return paths.p(path).stat().st_mtime
+    except OSError:
+        return None
+
+
+@route("GET", "/api/dashboard")
+def dashboard(request):
+    info = monitor.info()
+    return {"live": monitor.brief(), "info": {k: info[k] for k in ("host", "system", "cpu", "boot")},
+            "storage": metrics.storage(warnings.mounts(warnings.disks())),
+            "apps": actions.with_usage(actions.overview(), monitor.snapshot().get("containers") or []),
+            "backup": store.config().get("backup_gemaakt"),
+            "updated": _changed("/var/lib/dpkg/status")}  # verandert bij elk pakket dat apt installeert
+
+
+@route("GET", "/api/monitor/day")
+def monitor_day(request):
+    return monitor.day()
+
+
+_warned = {"time": 0, "items": []}
+
+
+def attention():
+    """Wat aandacht vraagt: de metingen zelf en de waarschuwingen van glanceOS (die laatste even bewaard)."""
+    if time.time() - _warned["time"] > 30:
+        try:
+            _warned.update(time=time.time(), items=warnings.current())
+        except Exception as error:
+            _warned["time"] = time.time()
+            monitor.warn(repr(error))
+    known = set(apps.names())  # een herstartende container van een app staat al bij de waarschuwingen
+    return [f for f in monitor.findings() if f.get("herstart") not in known] + _warned["items"]
+
+
+@route("GET", "/api/warnings")
+def alerts(request):
+    new = selfupdate.state()["new"]
+    return {"warnings": attention(), "update": new["version"] if new else None}
+
+
+@route("GET", "/api/updates/count")
+def count_updates(request):
+    """Los van het dashboard, want apt kan traag zijn."""
+    return {"apps": sum(a["update"] for a in actions.overview()), "system": len(packages.upgradable()), "glanceos": bool(selfupdate.state()["new"])}
+
+
+@route("GET", "/api/monitor")
+def monitor_now(request):
+    return {**monitor.snapshot(), "info": monitor.info()}
+
+
+@route("GET", "/api/monitor/processes")
+def monitor_processes(request):
+    return {"processes": processes.listing()}
+
+
+@route("GET", "/api/monitor/history")
+def monitor_history(request):
+    return monitor.history(request.query.get("prefix", ""))
+
+
+@route("POST", "/api/monitor/stop")
+def monitor_stop(request):
+    processes.terminate(request.get("pid"), request.get("start"), bool(request.get("hard")))
+
+
+@route("GET", "/api/users")
+def list_users(request):
+    samba = shares.samba_users() if shares.installed() else []
+    return {"users": [{**u, "samba": u["name"] in samba} for u in users.listing()],
+            "installed": shares.installed(), "me": request.user}
+
+
+@route("POST", "/api/users")
+def change_user(request):
+    name, action = request.text("name"), request.text("action")
+    if action == "create":
+        users.create(name, request.text("password"), request.text("full"))
+    elif action == "change":
+        users.change(name, request.text("password"), request.text("full"))
+        if request.text("password"):
+            auth.end_sessions(name, request.handler.token())
+    elif action == "delete":
+        users.delete(name, request.user, request.get("home") is True)
+        auth.end_sessions(name)
+    else:
+        raise Fout("Onbekende actie")
+
+
+@route("GET", "/api/shares")
+def list_shares(request):
+    samba = shares.installed()
+    return {"installed": samba, "visible": shares.visible(), "shares": shares.listing(), "users": [u["name"] for u in users.listing()],
+            "samba": shares.samba_users() if samba else [], "host": socket.gethostname(),
+            "job": jobs.get("apt").view() if jobs.get("apt") else None}
+
+
+@route("POST", "/api/shares/inspect")
+def inspect_share(request):
+    return shares.inspect(request.text("path"), request.get("write") or [])
+
+
+@route("POST", "/api/shares")
+def save_share(request):
+    shares.save(request.text("name"), request.text("path"), request.get("read") or [], request.get("write") or [],
+                request.get("own") is True, request.get("new") is True)
+
+
+@route("POST", "/api/shares/many")
+def save_many_shares(request):
+    shares.save_many(request.get("paths") or [], request.get("read") or [], request.get("write") or [], request.get("own") is True)
+
+
+@route("POST", "/api/shares/delete")
+def delete_share(request):
+    shares.delete(request.text("name"))
+
+
+@route("POST", "/api/shares/password")
+def share_password(request):
+    shares.set_password(request.text("user"), request.text("password"))
+
+
+@route("POST", "/api/install")
+def install(request):
+    packages.install(request.text("what"))
+
+
+@route("GET", "/api/files")
+def list_files(request):
+    return files.listing(request.query.get("path", "/"))
+
+
+@route("POST", "/api/files/folder")
+def folder(request):
+    files.make_folder(request.text("path"), request.text("name"))
+
+
+@route("POST", "/api/files/paste")
+def paste(request):
+    files.paste([str(s) for s in request.get("sources") or []], request.text("path"), request.get("move") is True)
+
+
+@route("POST", "/api/files/delete")
+def delete_files(request):
+    files.delete([str(s) for s in request.get("sources") or []])
+
+
+@route("GET", "/api/updates")
+def updates(request):
+    job = jobs.get("apt")
+    return {"glanceos": selfupdate.state(0 if request.query.get("fresh") else 3600), "system": packages.upgradable(), "job": job.view() if job else None}
+
+
+@route("POST", "/api/updates/glanceos")
+def update_self(request):
+    selfupdate.install(request.text("version"))
+
+
+@route("POST", "/api/updates/rollback")
+def rollback(request):
+    selfupdate.rollback(request.text("version"))
+
+
+@route("POST", "/api/updates/refresh")
+def refresh(request):
+    packages.refresh()
+
+
+@route("POST", "/api/updates/system")
+def upgrade(request):
+    packages.upgrade()
+
+
+@route("GET", "/api/push")
+def push_state(request):
+    return {"key": push.vapid()[1], "devices": push.devices()}
+
+
+@route("POST", "/api/push/subscribe")
+def push_subscribe(request):
+    keys = request.body.get("keys") if isinstance(request.body.get("keys"), dict) else {}
+    push.subscribe(request.text("endpoint"), str(keys.get("p256dh", "")), str(keys.get("auth", "")))
+
+
+@route("POST", "/api/push/unsubscribe")
+def push_unsubscribe(request):
+    push.unsubscribe(request.text("endpoint"))
+
+
+@route("POST", "/api/push/test")
+def push_test(request):
+    if not push.send("glanceOS", "Dit is een testmelding. Meldingen werken."):
+        raise Fout("De testmelding kwam niet aan. Zie het logboek.")
+
+
+@route("GET", "/api/images")
+def unused_images(request):
+    items = images.unused()
+    return {"items": items, "total": sum(i["size"] for i in items)}
+
+
+@route("POST", "/api/images/clean")
+def clean_images(request):
+    return images.clean()
+
+
+@route("GET", "/api/settings")
+def get_settings(request):
+    return {**settings.current(), "user": request.user}
+
+
+@route("POST", "/api/settings")
+def set_settings(request):
+    if "hostname" in request.body:
+        settings.set_hostname(request.text("hostname"))
+    if "timezone" in request.body:
+        settings.set_timezone(request.text("timezone"))
+    if "security_updates" in request.body:
+        packages.set_auto(request.body["security_updates"] is True)
+
+
+@route("POST", "/api/power")
+def set_power(request):
+    power.act(request.text("what"), request.text("time"))
+
+
+@route("GET", "/api/backup")
+def make_backup(request):
+    data = json.dumps(backup.export(), indent=1, ensure_ascii=False).encode()
+    store.set_config(backup_gemaakt=time.time())
+    return Raw(data, "application/json", backup.filename())
+
+
+@route("GET", "/api/backup/composes")
+def composes_zip(request):
+    return Raw(backup.composes_zip(), "application/zip", backup.composes_filename())
+
+
+@route("POST", "/api/backup/restore", limit=64 * 1024 * 1024)
+def restore_backup(request):
+    return backup.restore(request.get("backup"))
+
+
+@route("POST", "/api/password")
+def password(request):
+    settings.change_password(request.user, request.text("old"), request.text("new"), request.address)
+    auth.end_sessions(request.user, request.handler.token())
+
+
+@route("GET", "/api/log")
+def read_log(request):
+    return {"entries": log.read()}

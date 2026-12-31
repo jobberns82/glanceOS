@@ -1,0 +1,12 @@
+# Wijzigingen
+
+## 0.9.0
+Eerste versie met het nieuwe uiterlijk, van de grond af opgebouwd op de bestaande server.
+- Menu links, met daarboven App toevoegen en onderaan Instellingen en Energie. Op een telefoon staat het menu onderaan.
+- Dashboard: informatie, belasting van de laatste 24 uur, schijven als ringen en de zes apps die het meest gebruiken.
+- Vijf kleurenthema's in licht en donker: Blauw, Oranje, Petrol, Paars en Magenta.
+- Energie: herstarten, uitschakelen en uitgesteld opstarten. Dat laatste staat er alleen als het moederbord een wekker heeft.
+- App toevoegen en bewerken op de pagina zelf: compose boven, formulier eronder.
+- Alle updates op één plek: glanceOS, apps en systeem.
+- Gebruikers en shares op één pagina.
+- Problemen staan op elke pagina bovenaan, en alleen als er iets is.

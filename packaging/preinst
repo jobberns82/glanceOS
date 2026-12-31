@@ -1,0 +1,7 @@
+#!/bin/sh
+# glanceOS en glassOS beheren dezelfde onderdelen (fstab, Samba, Docker) en dezelfde poort.
+set -e
+if [ -d /usr/lib/glassos ]; then
+  echo "glassOS staat nog op deze server. Maak daar eerst een back-up en verwijder het; twee panelen naast elkaar botsen." >&2
+  exit 1
+fi

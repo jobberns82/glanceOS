@@ -1,0 +1,78 @@
+name: Testen en uitbrengen
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml cryptography pytest playwright
+      - run: playwright install --with-deps chromium firefox webkit
+      - run: docker compose version
+      - run: pytest -q
+        env:
+          GLANCEOS_BROWSERS: chromium firefox webkit
+      - run: ./bouw.sh
+      - name: Pakket echt installeren op Ubuntu
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --simulate ./dist/*.deb
+          sudo apt-get install -y --simulate samba avahi-daemon wsdd2
+      - name: Updatetaak met uitvoer naar een bestand, met de echte systemd
+        run: |
+          sudo systemd-run --unit=glanceos-proef --collect --wait --property=StandardOutput=truncate:/tmp/proef.log \
+            --property=StandardError=append:/tmp/proef.log sh -c 'echo gewoon; echo fout >&2'
+          grep -q gewoon /tmp/proef.log && grep -q fout /tmp/proef.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pakket
+          path: dist/*.deb
+
+  debian:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pakket installeren op Debian 13
+        run: |
+          apt-get update
+          ./bouw.sh
+          apt-get install -y ./dist/*.deb
+          apt-get install -y --simulate samba avahi-daemon wsdd2
+          docker compose version
+          GLANCEOS_ROOT=/tmp/x GLANCEOS_DEV=1 timeout 5 python3 -m glanceos || test $? = 124
+
+  release:
+    runs-on: ubuntu-24.04
+    needs: [test, debian]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pakket
+          path: dist
+      - name: Release maken als VERSIE nieuw is
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(cat VERSIE)
+          # Een gewone release is klaar. Een concept (door een storing bij GitHub half gemaakt) wordt opnieuw gemaakt.
+          if [ "$(gh release view "v$VERSION" --json isDraft -q .isDraft 2>/dev/null)" = "false" ]; then exit 0; fi
+          gh release delete "v$VERSION" --yes 2>/dev/null || true
+          awk -v v="$VERSION" '$0 ~ "^## " v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notities.md
+          cp "dist/glanceos_${VERSION}_all.deb" dist/glanceos.deb
+          gh release create "v$VERSION" "dist/glanceos_${VERSION}_all.deb" dist/glanceos.deb \
+            --target "$GITHUB_SHA" --title "glanceOS $VERSION" --notes-file notities.md
