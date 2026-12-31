@@ -829,7 +829,7 @@ def test_rechtsklikken_op_een_app(page):
 
 
 def test_logo_heeft_ruimte_in_zijn_vakje(page):
-    """Een eigen logo is overal 60 px; het vakje eromheen is groter en even breed als hoog."""
+    """Het vakje is even breed als hoog en rondom het logo blijft overal een zesde vrij."""
     from glanceos.apps import store
     for name in ("met", "zonder"):
         store.save(name, f"services:\n  {name}:\n    image: nginx\n    ports: ['8081:80']\n")
@@ -839,9 +839,9 @@ def test_logo_heeft_ruimte_in_zijn_vakje(page):
     page.goto(page.base + "#/apps")
     page.wait_for_selector("[data-app=met] img.logo")
     size = "e => { const s = getComputedStyle(e), p = parseFloat(s.paddingLeft); return [e.offsetWidth, e.offsetHeight, e.offsetWidth - 2 * p]; }"
-    for width, box in ((1440, 80), (390, 72)):
+    for width, box in ((1440, 72), (390, 66)):
         page.set_viewport_size({"width": width, "height": 850})
-        assert page.locator("[data-app=met] .logo").evaluate(size) == [box, box, 60]
+        assert page.locator("[data-app=met] .logo").evaluate(size) == [box, box, box * 2 / 3]
         assert page.locator("[data-app=zonder] .logo").evaluate(size)[:2] == [box, box]
         dot, more = page.locator("[data-app=met] .dot").bounding_box(), page.locator("[data-app=met] .bare svg").bounding_box()
         assert width < 760 or more["x"] >= dot["x"] + dot["width"], (dot, more)   # het bolletje en de puntjes raken elkaar niet
