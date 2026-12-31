@@ -845,3 +845,29 @@ def test_logo_heeft_ruimte_in_zijn_vakje(page):
         assert page.locator("[data-app=zonder] .logo").evaluate(size)[:2] == [box, box]
         dot, more = page.locator("[data-app=met] .dot").bounding_box(), page.locator("[data-app=met] .bare svg").bounding_box()
         assert width < 760 or more["x"] >= dot["x"] + dot["width"], (dot, more)   # het bolletje en de puntjes raken elkaar niet
+
+
+def test_actieve_app_heeft_geen_bolletje(page):
+    from glanceos.apps import store
+    for name in ("draait", "staat"):
+        store.save(name, f"services:\n  web:\n    image: nginx\n")
+    page.server.fake.containers["draait"] = ["web"]
+    sign_in(page)
+    page.goto(page.base + "#/apps")
+    page.wait_for_selector("[data-app=staat] .dot")
+    assert page.locator("[data-app=draait]").get_attribute("class") == "tile aan"
+    assert page.locator(".tile .dot").count() == 1
+
+
+def test_tekst_wordt_niet_samengeperst_op_een_telefoon(page, monkeypatch):
+    """Passen de knoppen niet naast de tekst, dan komen ze eronder."""
+    from glanceos.system import selfupdate
+    monkeypatch.setattr(selfupdate, "state", lambda *_: {"current": "0.9.2", "new": None, "older": ["0.9.1"], "previous": "0.9.1", "problem": ""})
+    sign_in(page)
+    for width in (390, 320):
+        page.set_viewport_size({"width": width, "height": 800})
+        for address, words in (("updates", "Terug naar een oudere versie"), ("schijven/sdb", "Schijf laten slapen")):
+            page.goto(page.base + "#/" + address)
+            text = page.locator(".line .text", has_text=words)
+            assert text.bounding_box()["width"] >= 160, (width, address)
+

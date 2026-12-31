@@ -81,7 +81,9 @@ function sleep(d, now, draw) {
     pick.value = now.minuten;
     pick.onchange = () => attempt(async () => { await api("/api/disks/sleep", { device: d.path, minutes: Number(pick.value) }); await draw(); }, "Opgeslagen");
   }
-  return h("section", {}, h("h2", {}, "Slaapstand"), pick ? line("moon", text("Schijf laten slapen", `Nu ${now.nu}. Een app of share die vaak leest houdt de schijf wakker.`), pick) : installNote("Voor de slaapstand is hdparm nodig.", "hdparm"));
+  const row = pick && line("moon", text("Schijf laten slapen", `Nu ${now.nu}. Een app of share die vaak leest houdt de schijf wakker.`), h("span", { class: "ctl" }, pick));
+  row?.classList.add("tall");
+  return h("section", {}, h("h2", {}, "Slaapstand"), row || installNote("Voor de slaapstand is hdparm nodig.", "hdparm"));
 }
 
 function mountDialog(part, start) {

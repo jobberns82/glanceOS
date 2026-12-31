@@ -82,7 +82,8 @@ function tile(app) {
   return h("div", { class: `tile ${app.state}`, "data-app": app.name, oncontextmenu: contextMenu(() => app) },
     link ? h("a", { class: "open", href: link, target: "_blank", rel: "noopener", draggable: "false", title: `${app.title} openen`, "aria-label": `${app.title} openen` })
       : h("button", { type: "button", class: "open", title: app.title, "aria-label": `Meer over ${app.title}`, onclick: () => more(dots, app) }),
-    h("span", { class: "face" }, logo(app), h("span", { class: `dot ${app.state}`, role: "img", "aria-label": STATES[app.state], title: STATES[app.state] }),
+    h("span", { class: "face" }, logo(app), // Draaien is gewoon; alleen iets anders krijgt een bolletje.
+      app.state === "aan" ? null : h("span", { class: `dot ${app.state}`, role: "img", "aria-label": STATES[app.state], title: STATES[app.state] }),
       app.update ? h("button", { type: "button", class: "fresh", title: version(app), onclick: () => updateDialog(app) }, "Update") : null),
     h("b", { class: "cut" }, app.title), h("span", { class: "where cut" }, short), dots);
 }

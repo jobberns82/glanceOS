@@ -35,10 +35,12 @@ export default async function updates(page, args, session) {
   function drawOwn(g) {
     const older = h("select", { class: "when-pick", "aria-label": "Oudere versie" }, (g.older.length ? g.older : [g.previous]).filter(Boolean).map((v) => h("option", { value: v }, v)));
     if (g.previous) older.value = g.previous;
+    const back = older.options.length ? line("back", "Terug naar een oudere versie", h("span", { class: "ctl" }, older, button("Terugdraaien", () => release(older.value, "", "Terugdraaien", "/api/updates/rollback")))) : null;
+    back?.classList.add("tall");                                   // op een telefoon komen de knoppen onder de tekst
     own.replaceChildren(h("h2", {}, "glanceOS", h("span", { class: "end" }, find)), h("div", { class: "lines" },
       line("home", text(`Versie ${g.current}`, g.problem || (g.new ? `${g.new.version} is beschikbaar` : "Actueel")),
         g.new ? button("Bekijken", () => release(g.new.version, g.new.notes, "Bijwerken", "/api/updates/glanceos"), "primary") : null),
-      older.options.length ? line("back", "Terug naar een oudere versie", h("span", { class: "ctl" }, older, button("Terugdraaien", () => release(older.value, "", "Terugdraaien", "/api/updates/rollback")))) : null));
+      back));
   }
   function drawApps({ apps: all, jobs, wacht }) {
     const fresh = all.filter((a) => a.update), unknown = all.filter((a) => a.controle);

@@ -1,5 +1,9 @@
 # Wijzigingen
 
+## 0.9.4
+- Op een telefoon wordt tekst niet meer samengeperst naast knoppen, bij Terugdraaien en de slaapstand van een schijf.
+- Bij Apps heeft een draaiende app geen groen bolletje meer. De hoeken zijn iets ronder.
+
 ## 0.9.3
 - Bij Apps zijn de tegels iets kleiner en is er meer ruimte rondom het logo.
 
